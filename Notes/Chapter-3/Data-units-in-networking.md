@@ -20,7 +20,7 @@ Some important fields include:
 
 - **TTL (Time To Live):** An IPv4 header field that limits how many router hops a packet can travel before being discarded. Its IPv6 equivalent is called **Hop Limit**.
 
-  > We will talk about IPv4 and IPv6 in future chapters.
+> We will talk about IPv4 and IPv6 in future chapters.
 
 **Example:** A packet starts with TTL = 5. After passing through 2 routers, its TTL becomes 3. If it reaches 0, it is discarded.
 
@@ -30,15 +30,15 @@ Some important fields include:
 
 The TCP header includes information such as:
 
-- **Source Port:** Identifies the sending application or service.
+- **Source Port:** Identifies the sending application's port.
 
-- **Destination Port:** Identifies the destination application or service.
+- **Destination Port:** Identifies the destination application's port.
 
 - **Sequence Number:** Helps the receiver put received data back in the correct order.
 
 - **Acknowledgment Number:** Indicates which data the receiver has successfully received and what it expects next.
 
-- **etc.**
+- **Etc.**
 
 **Note:** TCP uses segments, while UDP uses datagrams.
 
@@ -48,31 +48,33 @@ The TCP header includes information such as:
 
 Each packet is forwarded through network devices using the destination IP address. Packets can travel through different paths to reach their destination.
 
-Network devices use a technique called **Store-and-Forward**: they receive a packet, process it, and then forward it to the next device.
+Network devices can use a technique called **Store-and-Forward**: they receive a complete frame or packet, process it, and then forward it to the next device.
 
 Unlike circuit switching, packet switching doesn't require a dedicated communication path or reserved resources between the sender and receiver.
 
-At the destination, the received data can be put back into the correct order using transport protocols such as TCP.
+At the destination, TCP uses sequence numbers to reassemble received data into the correct order.
 
-### **Types of Packet Switching**
+### Types of Packet Switching
 
-**1. Connectionless Packet Switching (Datagram):**  
+**1. Connectionless Packet Switching (Datagram):**
+
 Packets are sent independently without establishing a connection first. Each packet can take a different route to reach its destination.
 
 Example: IP (Internet Protocol).
 
 ![](https://media.geeksforgeeks.org/wp-content/uploads/20250528153925716757/datagram_packet_switching.webp)
 
-**2. Connection-Oriented Packet Switching (Virtual Circuit):**  
+**2. Connection-Oriented Packet Switching (Virtual Circuit):**
+
 A logical path is established before data transmission. Packets generally follow the same predetermined path.
 
 Example: Virtual circuit networks.
 
 ![](https://media.geeksforgeeks.org/wp-content/uploads/20250528151713986113/data_transfer_phase.webp)
 
-**Main difference:** Connectionless doesn't establish a path beforehand, while connection-oriented does.
+**Main difference:** Connectionless packet switching doesn't establish a path beforehand, while connection-oriented packet switching does.
 
-## **Main Types of Network Delays**
+## Main Types of Network Delays
 
 - **Transmission Delay:** Time needed to put all packet bits onto the link.
 
@@ -82,11 +84,11 @@ Example: Virtual circuit networks.
 
 - **Processing Delay:** Time a network device takes to examine and process a packet.
 
-- **End-to-End Delay:** Total time a packet takes to travel from source to destination.
+- **End-to-End Delay:** The total time a packet takes to travel from source to destination, including processing, queueing, transmission, and propagation delays along the route.
 
-## Frame:
+## Frame
 
-**Frame**: A frame is a unit of data used to transfer information across a local network link. It carries a packet as its payload and contains a header and usually a trailer.
+**Frame:** A frame is a unit of data used to transfer information across a local network link. It carries a packet as its payload and contains a header and usually a trailer.
 
 ![](https://media.geeksforgeeks.org/wp-content/uploads/20250918110802855624/1.webp)
 
@@ -100,60 +102,120 @@ The frame header contains information needed to deliver the frame across the cur
 
 - **Type/Length:** Identifies the payload protocol or specifies its length, depending on the Ethernet format.
 
-### Types of Framing:
+### Frame Payload
 
-**Fixed-Size**: Every frame has a predefined length. And the receiver knows when one frame ends and start a new frame.
+**Frame Payload:** The data carried inside a frame. It commonly contains an IP packet.
 
-**Variable-Size**: Each frame can have a different length. The receiver needs a way to determine when frames end. The methods are:
+### Trailer and Footer in Frames
 
-- **Length Field**: In each frame header the size of the frame is specified. And the receiver uses that value to determine where each frame ends.
+- **Trailer:** The final part of a frame, often containing error-detection information.
 
-  > Whats the difference between Fixed-size and Length-Field? In Fixed-Size all frames use same length. Its global in that local network. But in Length-Field each packet has a different length. it means maybe one frame in a LAN have a different length as other frame.
+- **Footer:** A general term for information placed at the end of data. It's not the standard term used for Ethernet frames.
 
-- **End Delimiter**: A Special pattern or character determines the end of each frame.
+**Example:** Ethernet uses FCS (Frame Check Sequence) in its trailer to detect corrupted frames.
 
-- - **Character/Byte Stuffing**: Use a special character as the end of frame. Example: $
+### Types of Framing
 
-  - **Bit Stuffing**: Use a spcial pattern. Example: five 1s and two 0s.
+There are two common approaches to framing:
 
+**1. Fixed-Size Framing:**
 
+Every frame has a predefined length. The receiver knows where each frame ends because all frames have the same size. Separate start and end delimiters are not required.
 
-#### Trailer and Footer in Frames.
+- Simple to implement.
 
-**Trailer:** The final part of a frame, often containing error-detection information.
+- Padding can be added if the data doesn't completely fill a frame.
 
-**Footer:** A general term for information placed at the end of data. It's not the standard term used for Ethernet frames.
+**Example:** ATM cells use a fixed size of 53 bytes.
 
+**2. Variable-Size Framing:**
 
+Each frame can have a different length. The receiver needs a way to determine where each frame starts and ends.
 
-Feel you dont understand these topics? read below example to understand it entirely.
+Two common methods are:
 
-### Example:
+**a. Length Field:**
 
-Imagine we have 3 LANs. Our PC (Computer A) is LAN 1, we call it computer A-1. we want to send a 10gb file to computer C-1 (Computer 1 in LAN 3). This is how it goes:
+A length field in the frame header specifies the frame's length. The receiver uses this value to determine where the frame ends.
 
-1. Spliting it up into segments: we cant send 10gb data instantly. so we split it into 10 parts of 1gb file. each one will wrap into a cover with header of its order. For example the first part will tag as #1, the second one #2 and so on. The whole box is called *Segment*, the numbers are *TCP Headers* and the actual data is *Payload*.
+> What's the difference between Fixed-Size and Length-Field framing?
+>
+> In Fixed-Size framing, all frames have the same predefined length.
+>
+> In Length-Field framing, frames can have different lengths, and the length field tells the receiver how long each frame is.
 
-2. Wrapping each segment into a packet: We know the order, but we dont know to send where. This is where we wrap each segment into cover with information about source and destination and data.The whole box is called *Packet* and the Information is called *IP Header* and the actual data is called *Payload.*
+**b. End Delimiter:**
 
-3. Wrap each packet into a frame and send it to the router-1 (router of LAN 1): The packets will cover into a box with information such as source MAC address (computer A-1) and destination device (router-1) and actual data. The whole box is called *Frame*, the information is *Frame Header* and the data is called *Payload*
+A special pattern or character is used to mark the end of each frame.
 
-   > Note: Payloads are different. For example payload of segment is the data. but payload of a packet is a segment and payload of a frame is a packet.
+- **Character/Byte Stuffing:** Extra bytes are inserted into the data when necessary to prevent special delimiter characters from being mistaken for actual frame boundaries.
 
-4. Unwrapping, checking and rewarp it with new info: When frame from computer A-1 arrived, the frame will unwarpped and checked by router (It will check IP header and more), then it will rewarp again with new information (like destination: router-2) and send it to the router-2
+- **Bit Stuffing:** Extra bits are inserted into the data to prevent the delimiter pattern from appearing accidentally. For example, a 0 can be inserted after five consecutive 1s.
 
-5. This process will repeat until it reaches router-3
+## Example: How Data Travels Across Networks
 
-6. router-3 will unwarp the frame, read the IP header, send it to computer C-1, The Computer will unwarp it to segments and reassemble it by the order.
+Imagine we have three LANs. Our PC (Computer A-1) is in LAN 1, and we want to send a 10 GB file to Computer C-1 in LAN 3.
 
-## Refrences
+Here's how it works:
 
-[Cloudflare: what is a packet](https://www.cloudflare.com/en-gb/learning/network-layer/what-is-a-packet/)
+**1. Splitting data into segments:**
 
-[MDN: Packet](https://developer.mozilla.org/en-US/docs/Glossary/Packet)
+TCP divides application data into smaller pieces. For simplicity, imagine splitting our 10 GB file into 10 parts of 1 GB each.
 
-[Geeksforgeeks: packet switching and delays in computer networking](https://www.geeksforgeeks.org/computer-networks/packet-switching-and-delays-in-computer-network/)
+Each part is wrapped with a TCP header containing information such as sequence numbers, which help the receiver put the data back in the correct order.
 
-[Geeksforgeeks: framing in data link layer](https://www.geeksforgeeks.org/computer-networks/framing-in-data-link-layer/)
+The whole unit is called a **Segment**, the information is the **TCP Header**, and the actual data is the **Payload**.
 
+> Note: The 1 GB segment size is just a simplified example. In real-world TCP communication, segments are usually much smaller, depending on the network's Maximum Segment Size (MSS).
+>
+> Also, the #1, #2, #3 labels are just examples to explain ordering. Real TCP sequence numbers identify positions in the byte stream, rather than simply numbering segments.
 
+**2. Wrapping each segment into a packet:**
+
+Now we need to identify where the data is coming from and where it needs to go.
+
+IP adds a header containing information such as source and destination IP addresses.
+
+The whole unit is called a **Packet**, the information is the **IP Header**, and the carried segment is the **Payload**.
+
+**3. Wrapping each packet into a frame:**
+
+Computer A-1 puts each packet inside a frame and sends it to Router 1 (the router of LAN 1).
+
+The frame header contains information such as the source MAC address (Computer A-1) and destination MAC address (Router 1).
+
+The whole unit is called a **Frame**, the information is the **Frame Header**, and the packet is the **Payload**.
+
+> Note: Payloads are different depending on the data unit.
+>
+> - Segment payload = Application data.
+>
+> - Packet payload = TCP segment (or UDP datagram).
+>
+> - Frame payload = IP packet.
+
+**4. Removing and replacing frames:**
+
+When Router 1 receives the frame, it removes the frame header and trailer and examines the IP packet.
+
+It then creates a new frame with new information, such as the source and destination MAC addresses for the next network link, and sends it to Router 2.
+
+**5. Repeating the process:**
+
+This process repeats as the packet travels through the network. Each router removes the incoming frame and creates a new one for the next link.
+
+**6. Reaching the destination:**
+
+When the packet reaches Router 3, the router forwards it inside a new frame addressed to Computer C-1.
+
+Computer C-1 removes the frame and IP headers, processes the TCP segments, and reassembles their data into the original byte stream.
+
+## References
+
+- [Cloudflare: What is a Packet?](https://www.cloudflare.com/en-gb/learning/network-layer/what-is-a-packet/)
+
+- [MDN: Packet](https://developer.mozilla.org/en-US/docs/Glossary/Packet)
+
+- [GeeksforGeeks: Packet Switching and Delays in Computer Networking](https://www.geeksforgeeks.org/computer-networks/packet-switching-and-delays-in-computer-network/)
+
+- [GeeksforGeeks: Framing in Data Link Layer](https://www.geeksforgeeks.org/computer-networks/framing-in-data-link-layer/)
