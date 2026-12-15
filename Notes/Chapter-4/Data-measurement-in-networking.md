@@ -196,3 +196,7 @@ Answer: The average throughput is 800 Mbps. We cannot determine the connection's
 [Wikipedia: Binary prefix](https://en.wikipedia.org/wiki/Binary_prefix)
 
 [Geeksforgeeks: Difference between bandwidth and throughput](https://www.geeksforgeeks.org/computer-networks/difference-between-bandwidth-and-throughput/)
+
+[Geeksforgeeks: What is latency](https://www.geeksforgeeks.org/computer-networks/what-is-latency/)
+
+[Geeksforgeeks: What is RTT](https://www.geeksforgeeks.org/computer-networks/what-is-rttround-trip-time/)
